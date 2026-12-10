@@ -10,9 +10,9 @@ compose() {
 
 mysql_value() {
   compose exec -T mysql mysql \
-    --batch --skip-column-names \
+    --default-character-set=utf8mb4 --batch --skip-column-names \
     -ukgb -pkgb-local-password kgb_local \
-    -e "$1" | head -n 1
+    -e "$1"
 }
 
 require_environment() {
@@ -133,7 +133,8 @@ run_scenario() {
 explain_queries() {
   escaped_query=$(printf '%s' "$common_query" | sed "s/'/''/g")
   escaped_region=$(printf '%s' "$region_code" | sed "s/'/''/g")
-  compose exec -T mysql mysql -ukgb -pkgb-local-password kgb_local -e "
+  compose exec -T mysql mysql --default-character-set=utf8mb4 \
+    -ukgb -pkgb-local-password kgb_local -e "
     SET @query = '$escaped_query';
     SET @region_code = '$escaped_region';
     SET @month_start = STR_TO_DATE(CONCAT('$month', '-01'), '%Y-%m-%d');
